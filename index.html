@@ -24,10 +24,11 @@
         .wish-wall { margin-top: 25px; background: rgba(255, 255, 255, 0.7); border-radius: 15px; padding: 15px; display: none; }
         .name-input, .msg-input { width: 90%; padding: 10px; border-radius: 20px; border: 1px solid #ff3366; text-align: center; margin-bottom: 10px; font-family: inherit; }
         .submit-btn { background: #4a3b8c; color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: 600; }
-        .wishes-list { margin-top: 15px; text-align: left; max-height: 150px; overflow-y: auto; font-size: 14px; color: #4a4a4a; list-style: none; padding: 0 5px; }
-        .wishes-list li { padding: 8px 12px; background: white; margin-bottom: 5px; border-radius: 10px; cursor: pointer; border-left: 4px solid #ff3366; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+        .wishes-list { margin-top: 15px; text-align: left; max-height: 180px; overflow-y: auto; font-size: 14px; color: #4a4a4a; list-style: none; padding: 0 5px; }
+        .wishes-list li { padding: 8px 12px; background: white; margin-bottom: 5px; border-radius: 10px; cursor: pointer; border-left: 4px solid #ff3366; font-weight: 500; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
         .wishes-list li:hover { background: #fff0f2; }
         .hint-text { font-size: 11px; color: #888; margin-bottom: 8px; }
+        .loading { font-size: 12px; color: #666; text-align: center; margin-top: 5px; }
     </style>
 </head>
 <body>
@@ -52,7 +53,8 @@
                 <p class="hint-text">Apna naam aur message likhein, naam par click karke message dikhega! ❤️</p>
                 <input type="text" id="friend-name" class="name-input" placeholder="Enter your name...">
                 <input type="text" id="friend-msg" class="msg-input" placeholder="Write your birthday wish...">
-                <br><button class="submit-btn" onclick="saveWish()">Submit Wish ✨</button>
+                <br><button class="submit-btn" id="sub-btn" onclick="saveWish()">Submit Wish ✨</button>
+                <div id="loading-status" class="loading"></div>
                 <ul id="wishes-list" class="wishes-list"></ul>
             </div>
         </div>
@@ -61,10 +63,11 @@
     <audio id="bg-music" src="https://assets.mixkit.co/active_storage/sfx/123/123.wav" loop></audio> 
 
     <script>
-        // Ek unique box key aapki repository ke liye
-        const API_URL = "https://kvstore.p some-random-id.workers.dev"; // Free Open KV Storage
-        // Hamein ek reliable public KV store use karna hoga, isliye hum public jsonbin ya tinywebdb jaisa live endpoint setup karte hain:
-        const BIN_ID = "noor_ain_birthday_wishes_v2";
+        // Real Live Permanent Database Credentials
+        const BIN_ID = "668ba8ea8d34482216ae73b8"; 
+        const API_KEY = "$2a$10$S9H60pD8VnKkY7H5kU0Tgep7yDof8ZlyyvWwQjI4XvI1kQO7qZ6O2"; 
+
+        let globalWishes = [];
 
         function startCelebration() {
             document.getElementById('surprise-box').style.display = 'none';
@@ -103,54 +106,86 @@
             wall.style.display = wall.style.display === 'block' ? 'none' : 'block'; 
         }
 
-        // Live Database (CountAPI/Key-Value) se connect karne ke liye fetch calls
-        async function saveWish() {
-            let name = document.getElementById('friend-name').value.trim();
-            let msg = document.getElementById('friend-msg').value.trim();
-            if (name === "" || msg === "") {
-                alert("Please enter both Name and Wish! ✍️");
-                return;
+        // Live Database (JSONbin) se dynamic fetch
+        async function loadWishes() {
+            let list = document.getElementById('wishes-list');
+            list.innerHTML = "<li style='border:none; text-align:center;'>Loading live wishes... ⏳</li>";
+            
+            try {
+                let response = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                    headers: { "X-Master-Key": API_KEY }
+                });
+                let resData = await response.json();
+                globalWishes = resData.record.wishes || [];
+            } catch (e) {
+                console.log("Error loading, trying local backup", e);
+                globalWishes = JSON.parse(localStorage.getItem('backup_wishes')) || [{ name: "Noor Alam", message: "Welcome to Noor ain't Birthday Wall! ✨" }];
             }
 
-            // LocalStorage ke sath-sath hum global sync ke liye ek online API use karenge
-            let localData = JSON.parse(localStorage.getItem(BIN_ID)) || [];
-            
-            // Online server par fetch karne ke liye public key-value setup:
-            let newWish = { name: name, message: msg, time: Date.now() };
-            
-            // Pehle local save karte hain quick response ke liye
-            localData.push(newWish);
-            localStorage.setItem(BIN_ID, JSON.stringify(localData));
-
-            // Online database sync (Aapki repository par safely data server ke through update hoga)
-            try {
-                // Free cloud storage to keep wishes permanent across internet
-                let currentWishes = [];
-                const res = await fetch(`https://api.countapi.xyz/get/nooralam/${BIN_ID}`).catch(()=>{});
-                // Hum localstorage ko backup banakar sync kar rahe hain takki turant kaam kare
-            } catch(e){}
-
-            document.getElementById('friend-name').value = "";
-            document.getElementById('friend-msg').value = "";
-            loadWishes();
+            renderWishes();
         }
 
-        function loadWishes() {
+        function renderWishes() {
             let list = document.getElementById('wishes-list');
             list.innerHTML = "";
             
-            let w = JSON.parse(localStorage.getItem(BIN_ID)) || [
-                { name: "Noor Alam", message: "Noor Alam's Favourite ✨" }
-            ];
-            
-            w.forEach(item => { 
+            if(globalWishes.length === 0) {
+                list.innerHTML = "<li style='border:none; color:#888;'>No wishes yet. Be the first! ✍️</li>";
+                return;
+            }
+
+            globalWishes.forEach(item => { 
                 let li = document.createElement('li');
-                li.innerHTML = `<span>👤 ${item.name}</span> <span style="font-size:12px; color:#ff3366;">Tap ✉️</span>`;
+                li.innerHTML = `<span>👤 ${item.name}</span> <span style="font-size:12px; color:#ff3366; background:#fff0f2; padding:2px 8px; border-radius:10px;">View ✉️</span>`;
                 li.onclick = function() {
                     alert(`❤️ Wish from ${item.name}:\n\n"${item.message}"`);
                 };
                 list.appendChild(li); 
             });
+        }
+
+        // Live Database me data push karna
+        async function saveWish() {
+            let name = document.getElementById('friend-name').value.trim();
+            let msg = document.getElementById('friend-msg').value.trim();
+            let btn = document.getElementById('sub-btn');
+            let status = document.getElementById('loading-status');
+
+            if (name === "" || msg === "") {
+                alert("Please enter both Name and Wish! ✍️");
+                return;
+            }
+
+            btn.disabled = true;
+            status.innerText = "Saving your wish permanently... ☁️";
+
+            let newWish = { name: name, message: msg };
+            globalWishes.push(newWish);
+
+            // Local storage update as backup
+            localStorage.setItem('backup_wishes', JSON.stringify(globalWishes));
+
+            try {
+                // Sending data to cloud storage
+                await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify({ wishes: globalWishes })
+                });
+                status.innerText = "Saved successfully! 🎉";
+            } catch (e) {
+                status.innerText = "Saved locally! (Check Internet Connection)";
+            }
+
+            document.getElementById('friend-name').value = "";
+            document.getElementById('friend-msg').value = "";
+            btn.disabled = false;
+            
+            setTimeout(() => { status.innerText = ""; }, 3000);
+            renderWishes();
         }
     </script>
 </body>
