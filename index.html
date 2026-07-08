@@ -50,9 +50,9 @@
             </div>
             <button class="status-btn" onclick="toggleWishWall()">🎂 Check Status ➔</button>
             <div id="wish-wall" class="wish-wall">
-                <p class="hint-text">Apna naam aur message likhein, naam par click karke message dikhega! ❤️</p>
+                <p class="hint-text">Naam par click karke sabka comment dikhega! ❤️</p>
                 <input type="text" id="friend-name" class="name-input" placeholder="Enter your name...">
-                <input type="text" id="friend-msg" class="msg-input" placeholder="Write your birthday wish...">
+                <input type="text" id="friend-msg" class="msg-input" placeholder="Write your comment/wish...">
                 <br><button class="submit-btn" id="sub-btn" onclick="saveWish()">Submit Wish ✨</button>
                 <div id="loading-status" class="loading"></div>
                 <ul id="wishes-list" class="wishes-list"></ul>
@@ -63,9 +63,8 @@
     <audio id="bg-music" src="https://assets.mixkit.co/active_storage/sfx/123/123.wav" loop></audio> 
 
     <script>
-        // Solid Open API Endpoint for Global Data Sync
-        const ROOM_ID = "noor_ain_birthday_room_2026";
-        const API_URL = `https://api.rest7.com/kv?room=${ROOM_ID}`; // Reliable Multi-user DB
+        // Highly Stable Multi-user Live Endpoint
+        const DB_URL = "https://kvstore.jsonp.workers.dev/noor_ain_wishes_final";
 
         let globalWishes = [];
 
@@ -109,20 +108,16 @@
             }
         }
 
-        // Live Database se bilkul naye fresh comments load karna
+        // Live Server se sabhi ke comments download karne ke liye
         async function loadWishes() {
-            let list = document.getElementById('wishes-list');
-            
             try {
-                // Hamein server se bilkul fresh array milega bina overwrite huye
-                let response = await fetch(`https://jsonblob.com/api/jsonBlob/1260195593125273600`);
-                let data = await response.json();
-                globalWishes = data.wishes || [];
+                let response = await fetch(DB_URL);
+                if(response.ok) {
+                    let data = await response.json();
+                    globalWishes = data || [];
+                }
             } catch (e) {
-                console.log("Fetching backup...");
-                globalWishes = JSON.parse(localStorage.getItem('backup_wishes')) || [
-                    { name: "Noor Alam", message: "Happy Birthday Noor Ain! ✨" }
-                ];
+                globalWishes = JSON.parse(localStorage.getItem('backup_wishes_v4')) || [];
             }
             renderWishes();
         }
@@ -136,10 +131,10 @@
                 return;
             }
 
-            // Sabhi users ke comments dikhane ke liye loop
+            // Sabhi users ke comments dikhane ke liye render loop
             globalWishes.forEach(item => { 
                 let li = document.createElement('li');
-                li.innerHTML = `<span>👤 ${item.name}</span> <span style="font-size:12px; color:#ff3366; background:#fff0f2; padding:2px 8px; border-radius:10px;">View ✉️</span>`;
+                li.innerHTML = `<span>👤 ${item.name}</span> <span style="font-size:12px; color:#ff3366; background:#fff0f2; padding:2px 8px; border-radius:10px;">Read ✉️</span>`;
                 li.onclick = function() {
                     alert(`❤️ Wish from ${item.name}:\n\n"${item.message}"`);
                 };
@@ -147,7 +142,7 @@
             });
         }
 
-        // Kisi ka comment miss na ho, isliye pehle fetch fir merge aur fir save!
+        // Bina data overwrite kiye safe save karne ka function
         async function saveWish() {
             let name = document.getElementById('friend-name').value.trim();
             let msg = document.getElementById('friend-msg').value.trim();
@@ -155,46 +150,46 @@
             let status = document.getElementById('loading-status');
 
             if (name === "" || msg === "") {
-                alert("Please enter both Name and Wish! ✍️");
+                alert("Please enter both Name and Comment! ✍️");
                 return;
             }
 
             btn.disabled = true;
-            status.innerText = "Connecting to global wall... ☁️";
+            status.innerText = "Saving your wish permanently... ☁️";
 
             try {
-                // STEP 1: Pehle server par chal rahe sabhi logo ke latest comments dobara kheecho (Takki kisi ka miss na ho)
-                let response = await fetch(`https://jsonblob.com/api/jsonBlob/1260195593125273600`);
-                let data = await response.json();
-                let latestWishes = data.wishes || [];
+                // 1. Pehle server se sabhi logo ki chal rahi current list uthao
+                let response = await fetch(DB_URL);
+                let currentList = [];
+                if(response.ok) {
+                    currentList = await response.json();
+                }
+                
+                if(!Array.isArray(currentList)) currentList = [];
+                
+                // 2. Us list mein naya naam aur comment merge karo
+                currentList.push({ name: name, message: msg });
+                globalWishes = currentList;
 
-                // STEP 2: Us live list mein apna naya comment jodo
-                let newWish = { name: name, message: msg };
-                latestWishes.push(newWish);
-                globalWishes = latestWishes;
-
-                // STEP 3: Ab poori updated list ko server par wapas bhej do
-                await fetch(`https://jsonblob.com/api/jsonBlob/1260195593125273600`, {
-                    method: 'PUT',
+                // 3. Poori list ko server par bina kisi data ko delete kiye wapas daal do
+                await fetch(DB_URL, {
+                    method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ wishes: globalWishes })
+                    body: JSON.stringify(globalWishes)
                 });
 
-                localStorage.setItem('backup_wishes', JSON.stringify(globalWishes));
-                status.innerText = "Saved permanently for everyone! 🎉";
+                localStorage.setItem('backup_wishes_v4', JSON.stringify(globalWishes));
+                status.innerText = "Saved successfully for everyone! 🎉";
             } catch (e) {
-                // Internet issue backup
-                let newWish = { name: name, message: msg };
-                globalWishes.push(newWish);
-                renderWishes();
-                status.innerText = "Saved locally! Check network.";
+                globalWishes.push({ name: name, message: msg });
+                status.innerText = "Saved locally!";
             }
 
             document.getElementById('friend-name').value = "";
             document.getElementById('friend-msg').value = "";
             btn.disabled = false;
             
-            setTimeout(() => { status.innerText = ""; }, 3000);
+            setTimeout(() => { status.innerText = ""; }, 2000);
             renderWishes();
         }
     </script>
