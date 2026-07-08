@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Noor ain! 🎉</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(180deg, #ffafbd 0%, #ffc3a0 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; text-align: center; padding: 20px 0; overflow-x: hidden; }
+        .wrapper { background: rgba(255, 255, 255, 0.4); border-radius: 30px; padding: 30px 20px; width: 92%; max-width: 420px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 2px solid rgba(255,255,255,0.6); position: relative; }
+        #surprise-box { cursor: pointer; }
+        .gift-icon { font-size: 90px; animation: bounce 1.2s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
+        #birthday-card { display: none; }
+        .sub-title { font-family: 'Great Vibes', cursive; font-size: 28px; color: #4a4a4a; margin-bottom: -5px; }
+        .main-name { font-size: 48px; font-weight: 700; color: #ff3366; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); margin-bottom: 5px; }
+        .hb-day { font-size: 26px; font-weight: 600; color: #4a3b8c; letter-spacing: 1px; margin-bottom: 20px; }
+        .msg-box { background: rgba(255, 255, 255, 0.85); border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(244, 63, 94, 0.1); border: 1px solid rgba(255, 182, 193, 0.6); }
+        .hinglish-text { font-size: 15px; color: #4a4a4a; line-height: 1.6; font-weight: 500; }
+        .urdu-text { font-size: 22px; color: #2d3748; line-height: 1.8; margin-top: 10px; border-top: 1px dotted #ffafbd; padding-top: 10px; }
+        .status-btn { background: linear-gradient(90deg, #ff3366 0%, #ff758c 100%); color: white; padding: 14px 35px; border-radius: 50px; border: none; cursor: pointer; font-size: 16px; font-weight: 600; box-shadow: 0 10px 25px rgba(255, 51, 102, 0.4); }
+        .wish-wall { margin-top: 25px; background: rgba(255, 255, 255, 0.6); border-radius: 15px; padding: 15px; display: none; }
+        .name-input { width: 80%; padding: 10px; border-radius: 20px; border: 1px solid #ff3366; text-align: center; margin-bottom: 10px; }
+        .submit-btn { background: #4a3b8c; color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; }
+        .wishes-list { margin-top: 15px; text-align: left; max-height: 100px; overflow-y: auto; font-size: 13px; color: #4a4a4a; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div id="surprise-box" onclick="startCelebration()">
+            <div class="gift-icon">🎁</div>
+            <h2 style="color: #4a4a4a; font-size: 20px;">A Special Surprise for Noor ain</h2>
+            <p style="color: #ff3366; font-weight: 600; margin-top: 10px;">Tap to Open 👇</p>
+        </div>
+
+        <div id="birthday-card">
+            <p class="sub-title">To the Amazing</p>
+            <h1 class="main-name">Noor ain</h1>
+            <h2 class="hb-day">✨ Happy Birthday! ✨</h2>
+            <div class="msg-box">
+                <div class="hinglish-text">"Noor ain, may your day be as beautiful and special as you are. May Allah bless you with endless joy, health, and success!"</div>
+                <div class="urdu-text">"نور عین، دعا ہے کہ آپ کا دن آپ کی طرح خوبصورت اور خاص ہو۔ اللہ پاک آپ کو ڈھیروں خوشیاں، صحت اور کامیابی عطا فرمائے۔"</div>
+            </div>
+            <button class="status-btn" onclick="toggleWishWall()">🎂 Check Status ➔</button>
+            <div id="wish-wall" class="wish-wall">
+                <input type="text" id="friend-name" class="name-input" placeholder="Enter your name...">
+                <br><button class="submit-btn" onclick="saveWish()">Add My Name</button>
+                <ul id="wishes-list" class="wishes-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bg-music" src="https://assets.mixkit.co/active_storage/sfx/123/123.wav" loop></audio> 
+
+    <script>
+        function startCelebration() {
+            document.getElementById('surprise-box').style.display = 'none';
+            document.getElementById('birthday-card').style.display = 'block';
+            
+            let music = document.getElementById('bg-music');
+            music.volume = 1.0;
+            music.play().catch(e => console.log("Audio waiting"));
+
+            let duration = 6000;
+            let end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff3366', '#ffc3a0', '#4a3b8c'] });
+                confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff3366', '#ffc3a0', '#4a3b8c'] });
+                
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                } else {
+                    // Fade out music over 1.5 seconds
+                    let fadeOut = setInterval(function() {
+                        if (music.volume > 0.05) {
+                            music.volume -= 0.05;
+                        } else {
+                            music.pause();
+                            music.currentTime = 0;
+                            clearInterval(fadeOut);
+                        }
+                    }, 75);
+                }
+            }());
+            loadWishes();
+        }
+
+        function toggleWishWall() { document.getElementById('wish-wall').style.display = document.getElementById('wish-wall').style.display === 'block' ? 'none' : 'block'; }
+        function saveWish() {
+            let n = document.getElementById('friend-name').value.trim();
+            if (n === "") return;
+            let w = JSON.parse(localStorage.getItem('noor_wishes')) || [];
+            w.push(n + " wished Noor ain! ❤️");
+            localStorage.setItem('noor_wishes', JSON.stringify(w));
+            document.getElementById('friend-name').value = "";
+            loadWishes();
+        }
+        function loadWishes() {
+            let list = document.getElementById('wishes-list');
+            list.innerHTML = "";
+            let w = JSON.parse(localStorage.getItem('noor_wishes')) || ["Noor Alam's Favourite ✨"];
+            w.forEach(w => { let li = document.createElement('li'); li.innerText = w; list.appendChild(li); });
+        }
+    </script>
+</body>
+</html>
