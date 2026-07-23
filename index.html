@@ -1,197 +1,289 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Happy Birthday Noor ain! 🎉</title>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Poppins', sans-serif; background: linear-gradient(180deg, #ffafbd 0%, #ffc3a0 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; text-align: center; padding: 20px 0; overflow-x: hidden; }
-        .wrapper { background: rgba(255, 255, 255, 0.4); border-radius: 30px; padding: 30px 20px; width: 92%; max-width: 420px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 2px solid rgba(255,255,255,0.6); position: relative; }
-        #surprise-box { cursor: pointer; }
-        .gift-icon { font-size: 90px; animation: bounce 1.2s infinite alternate; }
-        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
-        #birthday-card { display: none; }
-        .sub-title { font-family: 'Great Vibes', cursive; font-size: 28px; color: #4a4a4a; margin-bottom: -5px; }
-        .main-name { font-size: 48px; font-weight: 700; color: #ff3366; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); margin-bottom: 5px; }
-        .hb-day { font-size: 26px; font-weight: 600; color: #4a3b8c; letter-spacing: 1px; margin-bottom: 20px; }
-        .msg-box { background: rgba(255, 255, 255, 0.85); border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(244, 63, 94, 0.1); border: 1px solid rgba(255, 182, 193, 0.6); }
-        .hinglish-text { font-size: 15px; color: #4a4a4a; line-height: 1.6; font-weight: 500; }
-        .urdu-text { font-size: 22px; color: #2d3748; line-height: 1.8; margin-top: 10px; border-top: 1px dotted #ffafbd; padding-top: 10px; }
-        .status-btn { background: linear-gradient(90deg, #ff3366 0%, #ff758c 100%); color: white; padding: 14px 35px; border-radius: 50px; border: none; cursor: pointer; font-size: 16px; font-weight: 600; box-shadow: 0 10px 25px rgba(255, 51, 102, 0.4); }
-        .wish-wall { margin-top: 25px; background: rgba(255, 255, 255, 0.7); border-radius: 15px; padding: 15px; display: none; }
-        .name-input, .msg-input { width: 90%; padding: 10px; border-radius: 20px; border: 1px solid #ff3366; text-align: center; margin-bottom: 10px; font-family: inherit; }
-        .submit-btn { background: #4a3b8c; color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: 600; }
-        .wishes-list { margin-top: 15px; text-align: left; max-height: 180px; overflow-y: auto; font-size: 14px; color: #4a4a4a; list-style: none; padding: 0 5px; }
-        .wishes-list li { padding: 8px 12px; background: white; margin-bottom: 5px; border-radius: 10px; cursor: pointer; border-left: 4px solid #ff3366; font-weight: 500; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .wishes-list li:hover { background: #fff0f2; }
-        .hint-text { font-size: 11px; color: #888; margin-bottom: 8px; }
-        .loading { font-size: 12px; color: #666; text-align: center; margin-top: 5px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quill — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #ECE4D3;
+    --ink: #1C2A44;
+    --ink-soft: #33456b;
+    --line: #b8a888;
+    --wax: #7a2e2e;
+    --error: #8c2f2f;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(0,0,0,0.03), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(0,0,0,0.04), transparent 45%),
+      var(--paper);
+    font-family:'Cormorant Garamond', serif;
+    color: var(--ink);
+  }
+  .stage{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card{
+    position:relative; width:100%; max-width:380px;
+    background: var(--paper);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:40px 32px 32px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.05), 0 12px 30px rgba(28,42,68,0.12);
+    overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; inset:8px;
+    border:1px solid rgba(28,42,68,0.15); border-radius:2px; pointer-events:none;
+  }
+  .brand{ text-align:center; margin-bottom:4px; }
+  .brand h1{ font-family:'Dancing Script', cursive; font-size:2.6rem; margin:0; }
+  .brand p{ margin:2px 0 0; font-size:0.95rem; letter-spacing:2px; color: var(--ink-soft); font-style:italic; }
+  .feather{ display:block; margin:12px auto 20px; width:42px; height:42px; opacity:0.75; }
+
+  .step{ display:none; flex-direction:column; gap:16px; }
+  .step.active{ display:flex; }
+
+  .step-title{ font-family:'Playfair Display', serif; font-size:1.2rem; text-align:center; margin:0 0 4px; }
+  .step-sub{ text-align:center; font-size:0.95rem; color:var(--ink-soft); margin:-10px 0 6px; }
+
+  .field label{
+    display:block; font-size:0.8rem; letter-spacing:1px; text-transform:uppercase;
+    color: var(--ink-soft); margin-bottom:5px; font-weight:600;
+  }
+  .field input{
+    width:100%; padding:10px 4px; font-size:1.1rem; font-family:'Cormorant Garamond', serif;
+    background:transparent; border:none; border-bottom:1px solid var(--line); color:var(--ink);
+    outline:none; transition:border-color 0.2s; letter-spacing:0.5px;
+  }
+  .field input:focus{ border-bottom:1.5px solid var(--ink); }
+  .field input.invalid{ border-bottom:1.5px solid var(--error); }
+  .err-msg{ font-size:0.8rem; color:var(--error); margin-top:4px; min-height:1em; font-style:italic; }
+
+  .otp-boxes{ display:flex; gap:10px; justify-content:center; }
+  .otp-boxes input{
+    width:44px; height:52px; text-align:center; font-size:1.4rem;
+    border:1px solid var(--line); border-radius:3px; background:transparent;
+    font-family:'Playfair Display', serif; color:var(--ink); outline:none;
+  }
+  .otp-boxes input:focus{ border-color:var(--ink); }
+  .otp-boxes input.invalid{ border-color:var(--error); }
+
+  .demo-otp{
+    text-align:center; font-size:0.85rem; color:var(--ink-soft);
+    background: rgba(28,42,68,0.06); border-radius:3px; padding:8px 10px;
+    font-style:italic;
+  }
+  .demo-otp b{ color:var(--wax); letter-spacing:2px; font-style:normal; }
+
+  .submit-btn{
+    margin-top:6px; padding:12px; background:var(--ink); color:var(--paper);
+    border:none; border-radius:2px; font-family:'Playfair Display', serif;
+    font-size:1rem; letter-spacing:1px; cursor:pointer; transition:background 0.2s, transform 0.1s;
+  }
+  .submit-btn:hover{ background:#0f1830; }
+  .submit-btn:active{ transform:scale(0.98); }
+  .link-line{ text-align:center; font-size:0.9rem; color:var(--ink-soft); }
+  .link-line a{ color:var(--wax); cursor:pointer; text-decoration:none; border-bottom:1px dotted var(--wax); }
+
+  .profile-done{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .avatar-circle{
+    width:74px; height:74px; border-radius:50%;
+    background: var(--ink); color:var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display', serif; font-size:1.8rem;
+    border:2px solid var(--wax);
+  }
+  .profile-done h2{ font-family:'Playfair Display', serif; margin:4px 0 0; }
+  .id-tag{
+    font-size:0.85rem; color:var(--ink-soft); letter-spacing:1px;
+    border:1px dashed var(--line); border-radius:3px; padding:6px 14px; margin-top:4px;
+  }
+
+  .success-toast{
+    position:fixed; top:24px; left:50%; transform:translateX(-50%) translateY(-20px);
+    background: var(--ink); color: var(--paper); padding:12px 22px; border-radius:3px;
+    font-family:'Playfair Display', serif; font-size:0.9rem;
+    opacity:0; transition:all 0.35s ease; pointer-events:none; z-index:10;
+  }
+  .success-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
 </head>
 <body>
 
-    <div class="wrapper">
-        <div id="surprise-box" onclick="startCelebration()">
-            <div class="gift-icon">🎁</div>
-            <h2 style="color: #4a4a4a; font-size: 20px;">A Special Surprise for Noor ain</h2>
-            <p style="color: #ff3366; font-weight: 600; margin-top: 10px;">Tap to Open 👇</p>
-        </div>
+<div class="stage">
+  <div class="card">
+    <div class="brand">
+      <h1>Quill</h1>
+      <p>write. share. connect.</p>
+    </div>
+    <svg class="feather" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 52C28 40 40 28 52 10C48 30 40 42 12 52Z" stroke="#1C2A44" stroke-width="1.4" fill="none"/>
+      <path d="M12 52C22 46 30 38 38 26" stroke="#1C2A44" stroke-width="1"/>
+      <circle cx="12" cy="52" r="1.6" fill="#1C2A44"/>
+    </svg>
 
-        <div id="birthday-card">
-            <p class="sub-title">To the Amazing</p>
-            <h1 class="main-name">Noor ain</h1>
-            <h2 class="hb-day">✨ Happy Birthday! ✨</h2>
-            <div class="msg-box">
-                <div class="hinglish-text">"Noor ain, may your day be as beautiful and special as you are. May Allah bless you with endless joy, health, and success!"</div>
-                <div class="urdu-text">"نور عین، دعا ہے کہ آپ کا دن آپ کی طرح خوبصورت اور خاص ہو۔ اللہ پاک آپ کو ڈھیروں خوشیاں، صحت اور کامیابی عطا فرمائے۔"</div>
-            </div>
-            <button class="status-btn" onclick="toggleWishWall()">🎂 Check Status ➔</button>
-            <div id="wish-wall" class="wish-wall">
-                <p class="hint-text">Naam par click karke sabka comment dikhega! ❤️</p>
-                <input type="text" id="friend-name" class="name-input" placeholder="Enter your name...">
-                <input type="text" id="friend-msg" class="msg-input" placeholder="Write your comment/wish...">
-                <br><button class="submit-btn" id="sub-btn" onclick="saveWish()">Submit Wish ✨</button>
-                <div id="loading-status" class="loading"></div>
-                <ul id="wishes-list" class="wishes-list"></ul>
-            </div>
-        </div>
+    <!-- STEP 1: Name + Phone -->
+    <div class="step active" id="step1">
+      <div class="step-title">Apna Quill account banayein</div>
+      <div class="field">
+        <label for="name">Naam</label>
+        <input type="text" id="name" placeholder="e.g. Noor Alam">
+        <div class="err-msg" id="nameErr"></div>
+      </div>
+      <div class="field">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="e.g. 98765 43210" maxlength="10">
+        <div class="err-msg" id="phoneErr"></div>
+      </div>
+      <button class="submit-btn" id="sendOtpBtn">OTP Bhejein</button>
     </div>
 
-    <audio id="bg-music" src="https://assets.mixkit.co/active_storage/sfx/123/123.wav" loop></audio> 
+    <!-- STEP 2: OTP -->
+    <div class="step" id="step2">
+      <div class="step-title">OTP Daalein</div>
+      <div class="step-sub" id="otpSentTo"></div>
+      <div class="otp-boxes">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box">
+      </div>
+      <div class="err-msg" id="otpErr" style="text-align:center;"></div>
+      <div class="demo-otp">Demo ke liye OTP: <b id="shownOtp"></b></div>
+      <button class="submit-btn" id="verifyOtpBtn">Confirm Karein</button>
+      <div class="link-line"><a id="backToStep1">Number badalein</a> &nbsp;·&nbsp; <a id="resendOtp">OTP dobara bhejein</a></div>
+    </div>
 
-    <script>
-        // Highly Stable Multi-user Live Endpoint
-        const DB_URL = "https://kvstore.jsonp.workers.dev/noor_ain_wishes_final";
+    <!-- STEP 3: Done -->
+    <div class="step" id="step3">
+      <div class="profile-done">
+        <div class="avatar-circle" id="avatarLetter"></div>
+        <h2 id="doneName"></h2>
+        <div class="id-tag" id="doneId"></div>
+        <div class="step-sub">Aapka Quill account taiyaar hai ✒️</div>
+      </div>
+    </div>
 
-        let globalWishes = [];
+  </div>
+</div>
 
-        function startCelebration() {
-            document.getElementById('surprise-box').style.display = 'none';
-            document.getElementById('birthday-card').style.display = 'block';
-            
-            let music = document.getElementById('bg-music');
-            music.volume = 1.0;
-            music.play().catch(e => console.log("Audio waiting"));
+<div class="success-toast" id="toast"></div>
 
-            let duration = 6000;
-            let end = Date.now() + duration;
+<script>
+  let currentUser = { name: '', phone: '', otp: '' };
 
-            (function frame() {
-                confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff3366', '#ffc3a0', '#4a3b8c'] });
-                confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff3366', '#ffc3a0', '#4a3b8c'] });
-                
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                } else {
-                    let fadeOut = setInterval(function() {
-                        if (music.volume > 0.05) {
-                            music.volume -= 0.05;
-                        } else {
-                            music.pause();
-                            music.currentTime = 0;
-                            clearInterval(fadeOut);
-                        }
-                    }, 75);
-                }
-            }());
-            loadWishes();
-        }
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const step3 = document.getElementById('step3');
 
-        function toggleWishWall() { 
-            let wall = document.getElementById('wish-wall');
-            wall.style.display = wall.style.display === 'block' ? 'none' : 'block'; 
-            if(wall.style.display === 'block') {
-                loadWishes();
-            }
-        }
+  function goStep(el){
+    [step1, step2, step3].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
 
-        // Live Server se sabhi ke comments download karne ke liye
-        async function loadWishes() {
-            try {
-                let response = await fetch(DB_URL);
-                if(response.ok) {
-                    let data = await response.json();
-                    globalWishes = data || [];
-                }
-            } catch (e) {
-                globalWishes = JSON.parse(localStorage.getItem('backup_wishes_v4')) || [];
-            }
-            renderWishes();
-        }
+  function setError(input, errEl, msg){
+    if(msg){ input.classList.add('invalid'); errEl.textContent = msg; return false; }
+    input.classList.remove('invalid'); errEl.textContent = ''; return true;
+  }
 
-        function renderWishes() {
-            let list = document.getElementById('wishes-list');
-            list.innerHTML = "";
-            
-            if(globalWishes.length === 0) {
-                list.innerHTML = "<li style='border:none; color:#888; text-align:center;'>No wishes yet. Be the first! ✍️</li>";
-                return;
-            }
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=> t.classList.remove('show'), 2200);
+  }
 
-            // Sabhi users ke comments dikhane ke liye render loop
-            globalWishes.forEach(item => { 
-                let li = document.createElement('li');
-                li.innerHTML = `<span>👤 ${item.name}</span> <span style="font-size:12px; color:#ff3366; background:#fff0f2; padding:2px 8px; border-radius:10px;">Read ✉️</span>`;
-                li.onclick = function() {
-                    alert(`❤️ Wish from ${item.name}:\n\n"${item.message}"`);
-                };
-                list.appendChild(li); 
-            });
-        }
+  function generateOtp(){
+    return String(Math.floor(1000 + Math.random()*9000));
+  }
 
-        // Bina data overwrite kiye safe save karne ka function
-        async function saveWish() {
-            let name = document.getElementById('friend-name').value.trim();
-            let msg = document.getElementById('friend-msg').value.trim();
-            let btn = document.getElementById('sub-btn');
-            let status = document.getElementById('loading-status');
+  function generateUserId(name){
+    const clean = name.trim().split(/\s+/)[0].toLowerCase();
+    const num = Math.floor(1000 + Math.random()*9000);
+    return '@' + clean + num;
+  }
 
-            if (name === "" || msg === "") {
-                alert("Please enter both Name and Comment! ✍️");
-                return;
-            }
+  // ---- STEP 1: send OTP ----
+  document.getElementById('sendOtpBtn').addEventListener('click', function(){
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+    const nameErr = document.getElementById('nameErr');
+    const phoneErr = document.getElementById('phoneErr');
 
-            btn.disabled = true;
-            status.innerText = "Saving your wish permanently... ☁️";
+    const name = nameInput.value.trim();
+    const phone = phoneInput.value.trim().replace(/\s+/g, '');
 
-            try {
-                // 1. Pehle server se sabhi logo ki chal rahi current list uthao
-                let response = await fetch(DB_URL);
-                let currentList = [];
-                if(response.ok) {
-                    currentList = await response.json();
-                }
-                
-                if(!Array.isArray(currentList)) currentList = [];
-                
-                // 2. Us list mein naya naam aur comment merge karo
-                currentList.push({ name: name, message: msg });
-                globalWishes = currentList;
+    let ok = true;
+    ok = setError(nameInput, nameErr, name.length < 2 ? 'Apna naam likhein' : '') && ok;
+    ok = setError(phoneInput, phoneErr, !/^[6-9]\d{9}$/.test(phone) ? '10 anko ka sahi phone number likhein' : '') && ok;
+    if(!ok) return;
 
-                // 3. Poori list ko server par bina kisi data ko delete kiye wapas daal do
-                await fetch(DB_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(globalWishes)
-                });
+    currentUser.name = name;
+    currentUser.phone = phone;
+    currentUser.otp = generateOtp();
 
-                localStorage.setItem('backup_wishes_v4', JSON.stringify(globalWishes));
-                status.innerText = "Saved successfully for everyone! 🎉";
-            } catch (e) {
-                globalWishes.push({ name: name, message: msg });
-                status.innerText = "Saved locally!";
-            }
+    document.getElementById('otpSentTo').textContent = 'OTP bheja gaya +91 ' + phone + ' par';
+    document.getElementById('shownOtp').textContent = currentUser.otp;
+    document.querySelectorAll('.otp-box').forEach(b => { b.value=''; b.classList.remove('invalid'); });
+    document.getElementById('otpErr').textContent = '';
 
-            document.getElementById('friend-name').value = "";
-            document.getElementById('friend-msg').value = "";
-            btn.disabled = false;
-            
-            setTimeout(() => { status.innerText = ""; }, 2000);
-            renderWishes();
-        }
-    </script>
+    goStep(step2);
+    document.querySelector('.otp-box').focus();
+  });
+
+  // ---- OTP box auto-advance ----
+  const otpBoxes = document.querySelectorAll('.otp-box');
+  otpBoxes.forEach((box, idx) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/\D/g,'');
+      if(box.value && idx < otpBoxes.length - 1) otpBoxes[idx+1].focus();
+    });
+    box.addEventListener('keydown', (e) => {
+      if(e.key === 'Backspace' && !box.value && idx > 0) otpBoxes[idx-1].focus();
+    });
+  });
+
+  document.getElementById('resendOtp').addEventListener('click', function(){
+    currentUser.otp = generateOtp();
+    document.getElementById('shownOtp').textContent = currentUser.otp;
+    toast('Naya OTP bhej diya gaya hai');
+  });
+
+  document.getElementById('backToStep1').addEventListener('click', function(){
+    goStep(step1);
+  });
+
+  // ---- STEP 2: verify OTP ----
+  document.getElementById('verifyOtpBtn').addEventListener('click', function(){
+    const entered = Array.from(otpBoxes).map(b => b.value).join('');
+    const otpErr = document.getElementById('otpErr');
+
+    if(entered.length < 4){
+      otpBoxes.forEach(b => { if(!b.value) b.classList.add('invalid'); });
+      otpErr.textContent = 'Poora 4-anko ka OTP daalein';
+      return;
+    }
+    if(entered !== currentUser.otp){
+      otpBoxes.forEach(b => b.classList.add('invalid'));
+      otpErr.textContent = 'Galat OTP, dobara koshish karein';
+      return;
+    }
+
+    otpBoxes.forEach(b => b.classList.remove('invalid'));
+    otpErr.textContent = '';
+
+    const userId = generateUserId(currentUser.name);
+    document.getElementById('avatarLetter').textContent = currentUser.name.trim()[0].toUpperCase();
+    document.getElementById('doneName').textContent = currentUser.name;
+    document.getElementById('doneId').textContent = userId + '  ·  +91 ' + currentUser.phone;
+
+    goStep(step3);
+    toast('Khush aamdeed Quill par, ' + currentUser.name + '!');
+  });
+</script>
+
 </body>
 </html>
